@@ -67,7 +67,8 @@ public class Main {
 
       // i cried when i found out hashmaps dont preserve order.
       Map<String, String> output = new LinkedHashMap<>();
-      output.put("Product", product.source.getFirst());
+      String firstSourceName = product.source.getFirst();
+      output.put("Product", firstSourceName.substring(0, firstSourceName.lastIndexOf("(")).trim());
       output.put("Quantity", String.valueOf(product.quantity));
       output.put("Weight (g)", String.valueOf(product.weight));
       output.put("Source Rows", String.join("\n", product.source.stream().sorted().toList()));
