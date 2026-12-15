@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
 import me.xdrop.fuzzywuzzy.FuzzySearch;
 import scales.dev.SpreadsheetUtil;
 
@@ -65,13 +67,19 @@ public class Main {
 
       // i cried when i found out hashmaps dont preserve order.
       Map<String, String> output = new LinkedHashMap<>();
-      output.put("Source", String.join("\n", product.source.stream().sorted().toList()));
+      String distinctNames =
+              product.source.stream()
+                      .map(name -> name.substring(0, name.lastIndexOf("(")).trim())
+                      .distinct()
+                      .collect(Collectors.joining(" | "));
+      output.put("Product", distinctNames);
       output.put("Quantity", String.valueOf(product.quantity));
       output.put("Weight (g)", String.valueOf(product.weight));
+      output.put("Source Rows", String.join("\n", product.source.stream().sorted().toList()));
       outputCSV.add(output);
     }
 
-    outputCSV.sort(Comparator.comparing(a -> a.get("Source")));
+    outputCSV.sort(Comparator.comparing(a -> a.get("Source Rows")));
 
     Path outputPath = CSV_PATH.getParent().resolve("output.csv");
     SpreadsheetUtil.write(outputPath, outputCSV);
